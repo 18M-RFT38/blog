@@ -7,9 +7,9 @@ import java.text.SimpleDateFormat;
 /**
  * Created with IntelliJ IDEA.
  * Description:
- * User: WangWZ
- * Date: 2023-05-07
- * Time: 17:22
+ * User: Y
+ * Date: 2026-12-27
+ * Time: 14:36
  */
 public class Blog {
     private int blogId;
