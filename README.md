@@ -51,7 +51,7 @@ blog/
 
 ## 验证结果
 
-- Maven Central 依赖下载成功，已使用 IDEA 自带的 Maven 与默认用户级本地仓库完成标准 `package` 构建。WAR 包含 MySQL Connector/J 8.0.31、Jackson 2.14.3 及所需传递依赖。
+- 使用 IDEA 自带的 Maven 与默认用户级本地仓库完成标准 `package` 构建。WAR 包含 MySQL Connector/J 8.0.31、Jackson 2.14.3 及所需传递依赖。
 - Java 源码按 Java 8 目标版本编译通过，JavaScript 语法检查通过。
 - 使用本机 Tomcat 9.0.123、MySQL 8.0.46 和临时测试数据库完成真实 HTTP 与数据库联调。登录、页面访问控制、博客列表及详情、发布、删除、作者查询、跨账号删除权限、中文和多行正文及异常输入测试均通过。
 - 已检查 JSP 页面输出、CSS/JavaScript 和 Editor.md 资源可访问。
