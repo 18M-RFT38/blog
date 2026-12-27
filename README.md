@@ -25,9 +25,6 @@ blog/
         ├── editor.md-master/  Markdown 编辑器和渲染资源
         └── WEB-INF/
 ```
-
-使用课堂方案的 Servlet、JDBC、MySQL、JSP、CSS 和异步 JSON 请求。Controller 负责处理 HTTP 请求和响应，Service 处理业务校验，DAO 负责数据库读写。common.js 使用浏览器自带的 fetch，Markdown 编辑与详情渲染使用资料 P 提供的 Editor.md 及其本地依赖。
-
 ## 运行项目
 
 环境要求：JDK 8 或以上、Tomcat 9、MySQL 8、Maven。项目已在 JDK 17、Tomcat 9.0.123 和 MySQL 8.0.46 环境下验证。
