@@ -1,4 +1,4 @@
--- 博客课堂实践：只创建所需数据库和两张表，现有数据不清除。
+-- 博客课堂实践：创建所需数据库及表，保留现有数据。
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS blogsystem DEFAULT CHARACTER SET utf8mb4;
 USE blogsystem;
@@ -15,6 +15,16 @@ CREATE TABLE IF NOT EXISTS blog (
     content TEXT NOT NULL,
     userId INT NOT NULL,
     postTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES user(userId)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS blog_comment (
+    commentId INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    blogId INT NOT NULL,
+    userId INT NOT NULL,
+    content VARCHAR(500) NOT NULL,
+    postTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (blogId) REFERENCES blog(blogId) ON DELETE CASCADE,
     FOREIGN KEY (userId) REFERENCES user(userId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

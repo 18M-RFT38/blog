@@ -3,6 +3,16 @@ package model;
 import java.sql.*;
 
 public class UserDao {
+    public void insert(User user) throws SQLException {
+        String sql = "insert into user(username,password) values(?,?)";
+        try (Connection connection = DBUtil.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, user.getUsername());
+            statement.setString(2, user.getPassword());
+            statement.executeUpdate();
+        }
+    }
+
     public User selectById(int userId) throws SQLException {
         try (Connection connection = DBUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement("select * from user where userId=?")) {

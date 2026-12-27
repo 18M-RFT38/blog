@@ -16,6 +16,18 @@
     <div id="content"></div>
     <p id="detail-status" role="status"></p>
   </article>
+  <section class="comment-section" id="comment-section" hidden>
+    <h2>文章评论</h2>
+    <form id="comment-form" class="comment-form">
+      <label for="comment-content">发表评论</label>
+      <textarea id="comment-content" name="content" maxlength="500" rows="3" required placeholder="分享你的想法"></textarea>
+      <div class="comment-form-actions">
+        <span id="comment-status" role="status"></span>
+        <button type="submit" class="btn btn-primary">发表评论</button>
+      </div>
+    </form>
+    <div id="comment-list" class="comment-list" aria-live="polite"></div>
+  </section>
 </main>
 <footer class="footer">© 2026 我的博客 · 基于 Servlet + JSP 构建</footer>
 <script src="js/jquery.min.js"></script>

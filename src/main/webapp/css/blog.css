@@ -106,6 +106,10 @@ a {
     font-size: 14px;
     font-weight: 500;
     color: #374151;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .card > h3::before {
@@ -157,6 +161,49 @@ a {
 .list-count {
     font-size: 13px;
     color: #6b7280;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-radius: 12px;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font: inherit;
+}
+
+.search-form input:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #2563eb;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.page-indicator {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.page-disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    cursor: default;
 }
 
 .blog-list {
@@ -281,6 +328,18 @@ a {
 
 .btn-delete:hover {
     background: #fee2e2;
+}
+
+.btn-edit, .blog-content .nav a.btn-edit {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+    font-size: 13px;
+    padding: 7px 16px;
+}
+
+.btn-edit:hover, .blog-content .nav a.btn-edit:hover {
+    background: #dbeafe;
 }
 
 /* 文章列表卡片（blog_list.jsp） */
@@ -420,6 +479,25 @@ a {
     background: #1d4ed8;
 }
 
+.auth-link {
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.auth-link a {
+    color: #2563eb;
+    font-weight: 500;
+}
+
+.form-error, .form-success {
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.form-error { color: #dc2626; }
+.form-success { color: #15803d; }
+
 /* 博客详情页 */
 .blog-content {
     background: #fff;
@@ -451,6 +529,12 @@ a {
 .blog-content .date {
     font-size: 13px;
     color: #9ca3af;
+}
+
+.blog-content .nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
 }
 
 .blog-content .nav a {
@@ -554,6 +638,78 @@ a {
     background: #f8fafc;
 }
 
+.comment-section {
+    margin-top: 20px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+}
+
+.comment-section h2 {
+    margin-bottom: 18px;
+    font-size: 20px;
+}
+
+.comment-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+.comment-form-actions, .comment-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.comment-form-actions {
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+#comment-status, .comment-time, .comment-empty {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.comment-list {
+    margin-top: 16px;
+}
+
+.comment-empty {
+    padding: 12px 0;
+}
+
+.comment-item {
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 0;
+}
+
+.comment-header .btn-delete {
+    margin-left: auto;
+}
+
+.comment-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    margin-top: 8px;
+}
+
 /* 写博客页 */
 .add-page {
     flex: 1;
@@ -573,6 +729,11 @@ a {
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
     border: 1px solid #eef0f4;
     padding: 16px;
+}
+
+.editor-heading {
+    font-size: 20px;
+    margin-bottom: 16px;
 }
 
 .blog-edit-container .title {
@@ -671,7 +832,7 @@ a {
         gap: 8px;
     }
 
-    .nav-links { order: 3; width: 100%; justify-content: center; }
+    .nav-links { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; gap: 4px; }
     .user-area { margin-left: auto; gap: 4px; }
 
     .hero {
@@ -696,7 +857,8 @@ a {
 
     .blog,
     .blog-card,
-    .blog-content {
+    .blog-content,
+    .comment-section {
         padding: 18px;
     }
 

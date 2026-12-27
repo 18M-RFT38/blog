@@ -10,9 +10,11 @@
 <%@ include file="WEB-INF/navbar.jspf" %>
 <main class="add-page">
   <div class="blog-edit-container">
+    <h1 class="editor-heading" id="editor-heading">写博客</h1>
     <form id="write-form" method="post" action="addblog">
       <div class="title">
         <input type="text" name="title" maxlength="200" required placeholder="在此处输入标题" aria-label="标题">
+        <input type="hidden" name="blogId" id="edit-blog-id" disabled>
         <input type="submit" value="发布文章" id="submit" disabled>
       </div>
       <div id="editor">

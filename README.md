@@ -7,6 +7,8 @@
 - 根据博客 ID 查看完整 Markdown 文章和作者
 - 使用 Editor.md 编辑、预览和发布 Markdown 文章
 - 删除自己的文章，并在服务器校验作者权限
+- 编辑自己的文章、标题和正文关键词搜索、文章分页及我的文章筛选
+- 用户注册、登录用户发表评论和删除自己的评论
 
 ## 项目结构
 
@@ -16,10 +18,10 @@ blog/
 ├── pom.xml
 └── src/main/
     ├── java/
-    │   ├── model/       Blog、BlogDao、User、UserDao、DBUtil
-    │   ├── service/     BlogService、UserService
-    │   └── controller/  LoginServlet、LogoutServlet、BlogListServlet、BlogDetailServlet、BlogAddServlet、BlogDeleteServlet
-    └── webapp/          首页、列表、详情、写文章与登录 JSP
+    │   ├── model/       博客、用户、评论实体及 DAO、DBUtil
+    │   ├── service/     BlogService、UserService、CommentService
+    │   └── controller/  登录、注销、注册、列表、详情、发布、编辑、删除及评论 Servlet
+    └── webapp/          首页、列表、详情、写作与编辑、登录和注册 JSP
         ├── css/blog.css
         ├── js/            common.js、jquery.min.js
         ├── editor.md-master/  Markdown 编辑器和渲染资源
@@ -35,15 +37,15 @@ blog/
    source blog.sql
    ```
 
-   或在 MySQL 客户端中直接导入该文件。脚本会创建 `blogsystem`、两张数据库表及课堂演示数据。
+   或在 MySQL 客户端中直接导入该文件。脚本会创建 `blogsystem`、用户表、博客表、评论表及课堂演示数据。原课堂版本数据库可以使用同一脚本补齐评论表，已有记录会保留。
 
-2. 在 IDEA 打开本目录并导入 Maven 工程。数据库默认连接 `127.0.0.1:3306/blogsystem`。在 Tomcat 运行配置的环境变量中设置实际的 `BLOG_DB_USER`、`BLOG_DB_PASSWORD`，默认账号为 root、密码为空。需要时可用 `BLOG_DB_URL` 修改连接地址。也支持 Java 系统属性 `blog.db.user`、`blog.db.password`、`blog.db.url` 及 Tomcat 应用级 Environment 配置。
+2. 在 IDEA 打开本目录并导入 Maven 工程。数据库默认连接 `127.0.0.1:3306/blogsystem`。在 Tomcat 运行配置的环境变量中设置实际的 `BLOG_DB_USER`、`BLOG_DB_PASSWORD`，默认账号为 root、密码为空。需要时可用 `BLOG_DB_URL` 修改连接地址。也支持 Java 系统属性 `blog.db.user`、`blog.db.password`、`blog.db.url` 及 Tomcat 应用级 Environment 配置。专用数据库账号需要 `blogsystem` 的查询、插入和删除权限，以及 `blog` 表的更新权限。
 
 3. 在 IDEA 的 Maven 工具窗口运行 `package`，或在项目根目录执行 `mvn package`（Windows 也可使用 `.\mvnw.cmd package`），生成 `target/blog.war`。使用 Tomcat 9 部署 `blog:war` 或 `blog:war exploded`，上下文设为 `/blog`。访问 http://localhost:8080/blog/（端口根据实际 Tomcat 配置调整）。
 
-4. 演示登录账号：student / blogdemo2026。另一账号 classmate / blogdemo2026 可验证只能删除自己的文章。这些是本地课堂演示账号；非生产认证方案。
+4. 演示登录账号为 student / blogdemo2026。另一账号 classmate / blogdemo2026 可验证仅作者能够编辑、删除自己的文章与评论。注册页面支持创建新账号，新账号的密码使用带盐 PBKDF2 哈希保存。
 
-5. 验证流程：访客浏览首页、登录、查看文章列表、进入详情、使用 Markdown 编辑器写文章并发布、刷新确认保留、删除自己的文章、使用另一账号检查删除权限、注销。
+5. 验证流程：浏览首页、注册并登录、发布和编辑 Markdown 文章、搜索、分页、查看我的文章、发表评论与删除评论、检查其他账号的编辑和删除权限，再删除文章并注销。
 
 ## GitHub
 
@@ -56,3 +58,4 @@ blog/
 - 使用本机 Tomcat 9.0.123、MySQL 8.0.46 和临时测试数据库完成真实 HTTP 与数据库联调。登录、页面访问控制、博客列表及详情、发布、删除、作者查询、跨账号删除权限、中文和多行正文及异常输入测试均通过。
 - 已检查 JSP 页面输出、CSS/JavaScript 和 Editor.md 资源可访问。
 - 已使用本机正式 MySQL 和 Tomcat 服务部署 Blog，通过浏览器自动化验证访客首页、登录、文章列表、Markdown 实时预览、表单发布、详情渲染、作者权限、删除及注销。
+- 扩展功能已通过真实数据库与浏览器验收，覆盖注册校验、密码哈希、编辑保存、关键词搜索、分页、我的文章、评论权限及文章删除时清理关联评论。

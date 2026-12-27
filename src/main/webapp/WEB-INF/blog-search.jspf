@@ -1,0 +1,6 @@
+<%@ page pageEncoding="UTF-8" %>
+<form class="search-form" id="search-form" method="get" role="search">
+  <input type="search" id="search-input" name="keyword" maxlength="200" placeholder="搜索标题或正文" aria-label="搜索标题或正文">
+  <input type="hidden" name="mine" id="mine-input" value="true" disabled>
+  <button type="submit" class="btn btn-primary">搜索</button>
+</form>

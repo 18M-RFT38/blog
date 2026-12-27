@@ -17,6 +17,8 @@ async function getUserInfo(requireLogin = true) {
     const user = await requestJson("login");
     const area = document.getElementById("userArea");
     const writeBtn = document.getElementById("writeBtn");
+    const myBlogsBtn = document.getElementById("myBlogsBtn");
+    myBlogsBtn.hidden = !user.userId;
     if (user.userId) {
         const card = element("div", "card");
         card.appendChild(element("h3", "", user.username));
@@ -27,7 +29,9 @@ async function getUserInfo(requireLogin = true) {
     } else {
         const login = element("a", "nav-link", "登录");
         login.href = "blog_login.jsp";
-        area.replaceChildren(login);
+        const register = element("a", "nav-link", "注册");
+        register.href = "blog_register.jsp";
+        area.replaceChildren(login, register);
         writeBtn.href = "blog_login.jsp";
     }
     if (requireLogin && !user.userId) {
@@ -44,7 +48,7 @@ function element(tag, className, content) {
     return node;
 }
 
-function deleteButton(blog, reportError) {
+function deleteButton(blog, reportError, destination = "index.jsp") {
     const button = element("button", "btn btn-delete", "删除");
     button.type = "button";
     button.addEventListener("click", async function () {
@@ -55,7 +59,7 @@ function deleteButton(blog, reportError) {
                 method: "POST",
                 body: new URLSearchParams({blogId: blog.blogId})
             });
-            location.assign("index.jsp");
+            location.assign(destination);
         } catch (error) {
             reportError(error.message);
             button.disabled = false;
@@ -64,16 +68,60 @@ function deleteButton(blog, reportError) {
     return button;
 }
 
+function editLink(blog) {
+    const link = element("a", "btn btn-edit", "编辑");
+    link.href = "blog_add.jsp?blogId=" + encodeURIComponent(blog.blogId);
+    return link;
+}
+
+function renderPagination(page, keyword, mine) {
+    const nav = document.getElementById("blog-pagination");
+    nav.replaceChildren();
+    function pageLink(label, target) {
+        if (target < 1 || target > page.totalPages) {
+            const disabled = element("span", "btn page-disabled", label);
+            disabled.setAttribute("aria-disabled", "true");
+            return disabled;
+        }
+        const query = new URLSearchParams({page: target});
+        if (keyword) query.set("keyword", keyword);
+        if (mine) query.set("mine", "true");
+        const link = element("a", "btn btn-read", label);
+        link.href = "?" + query;
+        return link;
+    }
+    nav.append(pageLink("上一页", page.page - 1),
+        element("span", "page-indicator", "第 " + page.page + " / " + page.totalPages + " 页"),
+        pageLink("下一页", page.page + 1));
+}
+
 async function loadBlogList(home = false) {
     const list = document.getElementById("blog-list");
     list.replaceChildren(element("div", "state-box", "正在加载文章…"));
     try {
         const user = await getUserInfo(!home);
-        const blogs = await requestJson("bloglist");
+        const params = new URLSearchParams(location.search);
+        const keyword = params.get("keyword") || "";
+        const mine = !home && params.get("mine") === "true";
+        document.getElementById("search-input").value = keyword;
+        document.getElementById("mine-input").disabled = !mine;
+        if (mine) {
+            document.getElementById("list-heading").textContent = "我的文章";
+            document.getElementById("list-description").textContent = "查看和管理自己发布的博客";
+        }
+        const query = new URLSearchParams({page: params.get("page") || "1", keyword});
+        if (mine) query.set("mine", "true");
+        const page = await requestJson("bloglist?" + query);
+        const blogs = page.blogs;
         const count = document.querySelector(".list-count");
-        if (count) count.textContent = "共 " + blogs.length + " 篇";
+        if (count) count.textContent = "共 " + page.total + " 篇";
+        renderPagination(page, keyword, mine);
         list.replaceChildren();
         if (blogs.length === 0) {
+            if (keyword) {
+                list.appendChild(element("div", "state-box", "没有找到符合条件的文章"));
+                return;
+            }
             const empty = element("div", "state-box", "还没有文章，");
             const link = element("a", "", user.userId ? "写第一篇文章" : "登录后发布文章");
             link.href = user.userId ? "blog_add.jsp" : "blog_login.jsp";
@@ -87,14 +135,14 @@ async function loadBlogList(home = false) {
             const dateText = home ? blog.postTime + " · 文章编号 #" + blog.blogId : blog.postTime;
             const date = element("p", home ? "blog-meta" : "date", dateText);
             const content = element("p", home ? "blog-desc" : "desc", blog.content);
-            const link = element("a", home ? "btn btn-read" : "", home ? "阅读全文" : "查看全文 >>");
+            const link = element("a", "btn btn-read", home ? "阅读全文" : "查看全文 >>");
             link.href = "blog_detail.jsp?blogId=" + encodeURIComponent(blog.blogId);
             card.append(title, date, content);
-            if (home) {
+            if (home || mine) {
                 const actions = element("div", "blog-actions");
                 actions.appendChild(link);
                 if (user.userId === blog.userId) {
-                    actions.appendChild(deleteButton(blog, message => alert(message)));
+                    actions.append(editLink(blog), deleteButton(blog, message => alert(message), location.pathname + location.search));
                 }
                 card.appendChild(actions);
             } else {
@@ -126,10 +174,81 @@ async function loadBlogDetail() {
         status.textContent = "";
         // 只有作者本人显示删除按钮，服务器还会再次检查权限。
         if (author.userId === user.userId) {
-            document.querySelector(".nav").appendChild(deleteButton(blog, message => {
+            document.querySelector(".nav").append(editLink(blog), deleteButton(blog, message => {
                 status.textContent = message;
             }));
         }
+        await bindComments(blog, user);
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+async function bindComments(blog, user) {
+    const section = document.getElementById("comment-section");
+    const form = document.getElementById("comment-form");
+    const list = document.getElementById("comment-list");
+    const input = document.getElementById("comment-content");
+    const status = document.getElementById("comment-status");
+    const submit = form.querySelector("button[type=submit]");
+    section.hidden = false;
+
+    async function refreshComments() {
+        const comments = await requestJson("comments?blogId=" + encodeURIComponent(blog.blogId));
+        list.replaceChildren();
+        if (comments.length === 0) {
+            list.appendChild(element("p", "comment-empty", "还没有评论，欢迎发表你的想法。"));
+            return;
+        }
+        for (const comment of comments) {
+            const item = element("article", "comment-item");
+            const header = element("div", "comment-header");
+            header.append(element("strong", "comment-author", comment.username), element("span", "comment-time", comment.postTime));
+            if (comment.userId === user.userId) {
+                const button = element("button", "btn btn-delete", "删除评论");
+                button.type = "button";
+                button.addEventListener("click", async () => {
+                    if (!confirm("确定删除这条评论吗？")) return;
+                    button.disabled = true;
+                    try {
+                        await requestJson("deletecomment", {
+                            method: "POST",
+                            body: new URLSearchParams({blogId: blog.blogId, commentId: comment.commentId})
+                        });
+                        await refreshComments();
+                    } catch (error) {
+                        status.textContent = error.message;
+                        button.disabled = false;
+                    }
+                });
+                header.appendChild(button);
+            }
+            item.append(header, element("p", "comment-content", comment.content));
+            list.appendChild(item);
+        }
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        status.textContent = "";
+        try {
+            await requestJson("comments", {
+                method: "POST",
+                body: new URLSearchParams({blogId: blog.blogId, content: input.value})
+            });
+            input.value = "";
+            await refreshComments();
+            status.textContent = "评论已发表";
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            submit.disabled = false;
+        }
+    });
+    try {
+        await refreshComments();
     } catch (error) {
         status.textContent = error.message;
     }
@@ -139,8 +258,22 @@ async function bindWriteForm() {
     const form = document.getElementById("write-form");
     const status = document.getElementById("write-status");
     const button = form.querySelector("input[type=submit]");
+    let initialMarkdown = "# 在这里写下一篇博客";
     try {
-        await getUserInfo();
+        const user = await getUserInfo();
+        const id = new URLSearchParams(location.search).get("blogId");
+        if (id !== null) {
+            const blog = await requestJson("blog?blogId=" + encodeURIComponent(id));
+            if (blog.userId !== user.userId) throw new Error("只能修改自己的文章");
+            form.action = "editblog";
+            form.elements.title.value = blog.title;
+            form.elements.blogId.value = blog.blogId;
+            form.elements.blogId.disabled = false;
+            initialMarkdown = blog.content;
+            document.getElementById("editor-heading").textContent = "编辑博客";
+            document.title = "编辑博客 - 我的博客";
+            button.value = "保存修改";
+        }
     } catch (error) {
         status.textContent = error.message;
         return;
@@ -149,7 +282,7 @@ async function bindWriteForm() {
     const editor = editormd("editor", {
         width: "100%",
         height: "calc(100vh - 280px)",
-        markdown: "# 在这里写下一篇博客",
+        markdown: initialMarkdown,
         path: "editor.md-master/lib/",
         saveHTMLToTextarea: true,
         htmlDecode: false,

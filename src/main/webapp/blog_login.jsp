@@ -39,7 +39,11 @@
                 <% if (request.getAttribute("error") != null) { %>
                 <p role="alert" style="color:#dc2626;margin-bottom:16px"><%= request.getAttribute("error") %></p>
                 <% } %>
+                <% if ("1".equals(request.getParameter("registered"))) { %>
+                <p class="form-success" role="status">注册成功，请登录。</p>
+                <% } %>
                 <div class="row"><input type="submit" id="submit" value="登录"></div>
+                <p class="auth-link">还没有账号？<a href="blog_register.jsp">注册账号</a></p>
             </div>
         </form>
     </div>
