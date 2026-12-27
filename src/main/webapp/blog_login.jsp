@@ -23,11 +23,11 @@
         </div>
     </div>
 </header>
-<div class="login-wrapper">
+<main class="login-wrapper" id="main-content">
     <div class="login-container">
         <form action="login" method="post">
             <div class="login-dialog">
-                <h3>登录</h3>
+                <h1>登录</h1>
                 <div class="row">
                     <span><label for="username">用户名</label></span>
                     <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="username" required>
@@ -47,7 +47,7 @@
             </div>
         </form>
     </div>
-</div>
-<footer class="footer">@Copyright 2026 我的博客</footer>
+</main>
+<footer class="footer">© 2026 我的博客</footer>
 </body>
 </html>

@@ -23,10 +23,10 @@
         </div>
     </div>
 </header>
-<div class="login-wrapper">
+<main class="login-wrapper" id="main-content">
     <div class="login-container">
         <form action="register" method="post" class="login-dialog">
-            <h3>注册账号</h3>
+            <h1>注册账号</h1>
             <div class="row">
                 <span><label for="username">用户名</label></span>
                 <input type="text" id="username" name="username" maxlength="64" placeholder="请输入用户名" autocomplete="username" required>
@@ -46,7 +46,7 @@
             <p class="auth-link">已有账号？<a href="blog_login.jsp">返回登录</a></p>
         </form>
     </div>
-</div>
-<footer class="footer">@Copyright 2026 我的博客</footer>
+</main>
+<footer class="footer">© 2026 我的博客</footer>
 </body>
 </html>

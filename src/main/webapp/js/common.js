@@ -20,8 +20,7 @@ async function getUserInfo(requireLogin = true) {
     const myBlogsBtn = document.getElementById("myBlogsBtn");
     myBlogsBtn.hidden = !user.userId;
     if (user.userId) {
-        const card = element("div", "card");
-        card.appendChild(element("h3", "", user.username));
+        const card = authorLink(user, "nav-author");
         const logout = element("a", "nav-link", "退出登录");
         logout.href = "logout";
         area.replaceChildren(card, logout);
@@ -38,6 +37,14 @@ async function getUserInfo(requireLogin = true) {
         location.assign("blog_login.jsp");
         throw new Error("请先登录");
     }
+    const page = location.pathname.split("/").pop() || "index.jsp";
+    const mine = new URLSearchParams(location.search).get("mine") === "true";
+    for (const link of document.querySelectorAll(".nav-links a")) {
+        const href = link.getAttribute("href");
+        if (href === page && !mine || mine && href === "blog_list.jsp?mine=true") {
+            link.setAttribute("aria-current", "page");
+        }
+    }
     return user;
 }
 
@@ -46,6 +53,36 @@ function element(tag, className, content) {
     if (className) node.className = className;
     if (content !== undefined) node.textContent = content;
     return node;
+}
+
+function avatarNode(user, size = "", previewUrl = null) {
+    const avatar = element("span", "avatar" + (size ? " " + size : ""));
+    avatar.setAttribute("aria-hidden", "true");
+    const initial = Array.from(user.username || "?")[0].toLocaleUpperCase();
+    avatar.textContent = initial;
+    if (previewUrl || user.hasAvatar) {
+        const image = element("img", "");
+        image.alt = "";
+        image.loading = "lazy";
+        image.src = previewUrl || "avatar?userId=" + encodeURIComponent(user.userId);
+        image.addEventListener("error", () => { avatar.textContent = initial; });
+        avatar.replaceChildren(image);
+    }
+    return avatar;
+}
+
+function authorLink(user, extraClass = "") {
+    const link = element("a", "author-link" + (extraClass ? " " + extraClass : ""));
+    link.href = "profile.jsp?userId=" + encodeURIComponent(user.userId);
+    link.setAttribute("aria-label", "查看 " + user.username + " 的个人主页");
+    link.append(avatarNode(user), element("span", "author-name", user.username));
+    return link;
+}
+
+function articleMeta(blog) {
+    const meta = element("div", "article-meta");
+    meta.append(authorLink(blog), element("time", "article-date", blog.postTime));
+    return meta;
 }
 
 function deleteButton(blog, reportError, destination = "index.jsp") {
@@ -132,12 +169,10 @@ async function loadBlogList(home = false) {
         for (const blog of blogs) {
             const card = element("article", home ? "blog-card" : "blog");
             const title = element("h3", home ? "blog-title" : "title", blog.title);
-            const dateText = home ? blog.postTime + " · 文章编号 #" + blog.blogId : blog.postTime;
-            const date = element("p", home ? "blog-meta" : "date", dateText);
             const content = element("p", home ? "blog-desc" : "desc", blog.content);
-            const link = element("a", "btn btn-read", home ? "阅读全文" : "查看全文 >>");
+            const link = element("a", "btn btn-read", home ? "阅读全文" : "查看全文");
             link.href = "blog_detail.jsp?blogId=" + encodeURIComponent(blog.blogId);
-            card.append(title, date, content);
+            card.append(articleMeta(blog), title, content);
             if (home || mine) {
                 const actions = element("div", "blog-actions");
                 actions.appendChild(link);
@@ -166,7 +201,9 @@ async function loadBlogDetail() {
         const blog = await requestJson("blog" + params);
         const author = await requestJson("authorInfo" + params);
         document.getElementById("blog-title").textContent = blog.title;
-        document.getElementById("blog-meta").textContent = blog.postTime + "　作者：" + author.username;
+        document.getElementById("blog-meta").replaceChildren(authorLink({
+            userId: author.userId, username: author.username, hasAvatar: blog.hasAvatar
+        }), element("time", "article-date", blog.postTime));
         editormd.markdownToHTML("content", {
             markdown: blog.content || "",
             htmlDecode: false
@@ -203,7 +240,7 @@ async function bindComments(blog, user) {
         for (const comment of comments) {
             const item = element("article", "comment-item");
             const header = element("div", "comment-header");
-            header.append(element("strong", "comment-author", comment.username), element("span", "comment-time", comment.postTime));
+            header.append(authorLink(comment, "comment-author"), element("span", "comment-time", comment.postTime));
             if (comment.userId === user.userId) {
                 const button = element("button", "btn btn-delete", "删除评论");
                 button.type = "button";

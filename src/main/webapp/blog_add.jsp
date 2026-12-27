@@ -1,5 +1,4 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ include file="WEB-INF/require-login.jspf" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,12 +7,13 @@
 <link rel="stylesheet" href="css/blog.css"></head>
 <body>
 <%@ include file="WEB-INF/navbar.jspf" %>
-<main class="add-page">
+<main class="add-page" id="main-content">
   <div class="blog-edit-container">
     <h1 class="editor-heading" id="editor-heading">写博客</h1>
     <form id="write-form" method="post" action="addblog">
+      <label class="field-label" for="article-title">文章标题</label>
       <div class="title">
-        <input type="text" name="title" maxlength="200" required placeholder="在此处输入标题" aria-label="标题">
+        <input type="text" id="article-title" name="title" maxlength="200" required placeholder="在此处输入标题">
         <input type="hidden" name="blogId" id="edit-blog-id" disabled>
         <input type="submit" value="发布文章" id="submit" disabled>
       </div>
